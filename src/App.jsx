@@ -19,9 +19,9 @@ const protocols = {
     mode: 'client-server',
     nodes: ['Client', 'Server'],
     steps: [
-      ['SYN', 'Client asks to start a TCP connection and sends its initial sequence number.'],
-      ['SYN-ACK', 'Server agrees and acknowledges the client sequence number.'],
-      ['ACK', 'Client acknowledges the server sequence number. The connection is established.'],
+      ['SYN', 'Client asks to start a TCP connection and sends its initial sequence number.', 'forward'],
+      ['SYN-ACK', 'Server agrees and acknowledges the client sequence number.', 'backward'],
+      ['ACK', 'Client acknowledges the server sequence number. The connection is established.', 'forward'],
     ],
     exam: 'TCP uses a three-way handshake: SYN, SYN-ACK, and ACK. This process synchronizes sequence numbers and confirms that both devices are ready for reliable communication before data transfer begins.',
     quiz: {
@@ -35,10 +35,10 @@ const protocols = {
     mode: 'dns',
     nodes: ['Client', 'Resolver', 'DNS Server'],
     steps: [
-      ['Query', 'Client asks the resolver for the IP address of a domain name.'],
-      ['Recursive search', 'Resolver checks cache or asks DNS hierarchy for the answer.'],
-      ['Response', 'Resolver returns the IP address to the client.'],
-      ['Connect', 'Client uses the IP address to reach the destination server.'],
+      ['Query', 'Client asks the resolver for the IP address of a domain name.', 'forward'],
+      ['Recursive search', 'Resolver checks cache or asks DNS hierarchy for the answer.', 'forward'],
+      ['Response', 'Resolver returns the IP address to the client.', 'backward'],
+      ['Connect', 'Client uses the IP address to reach the destination server.', 'forward'],
     ],
     exam: 'DNS translates human-readable domain names into IP addresses. A client asks a DNS resolver, the resolver finds or retrieves the matching record, and the IP address is returned so the client can connect.',
     quiz: {
@@ -52,10 +52,10 @@ const protocols = {
     mode: 'client-server',
     nodes: ['Browser', 'Web Server'],
     steps: [
-      ['Request', 'Browser sends an HTTP request such as GET /index.html.'],
-      ['Process', 'Server finds the resource, runs app logic if needed, and prepares a response.'],
-      ['Response', 'Server returns status code, headers, and body.'],
-      ['Render', 'Browser displays the content to the user.'],
+      ['Request', 'Browser sends an HTTP request such as GET /index.html.', 'forward'],
+      ['Process', 'Server finds the resource, runs app logic if needed, and prepares a response.', 'server'],
+      ['Response', 'Server returns status code, headers, and body.', 'backward'],
+      ['Render', 'Browser displays the content to the user.', 'client'],
     ],
     exam: 'HTTP is a request-response protocol. The client sends a request to a server, the server processes it, and then returns an HTTP response containing a status code, headers, and content.',
     quiz: {
@@ -103,10 +103,10 @@ const protocols = {
     mode: 'client-server',
     nodes: ['Host A', 'Host B'],
     steps: [
-      ['ARP request', 'Host A broadcasts: Who has this IP address?'],
-      ['ARP reply', 'Host B replies with its MAC address.'],
-      ['Cache', 'Host A stores the IP-to-MAC mapping in its ARP cache.'],
-      ['Frame sent', 'Host A sends the Ethernet frame to Host B MAC address.'],
+      ['ARP request', 'Host A broadcasts: Who has this IP address?', 'forward'],
+      ['ARP reply', 'Host B replies with its MAC address.', 'backward'],
+      ['Cache', 'Host A stores the IP-to-MAC mapping in its ARP cache.', 'client'],
+      ['Frame sent', 'Host A sends the Ethernet frame to Host B MAC address.', 'forward'],
     ],
     exam: 'ARP maps an IPv4 address to a MAC address on a local network. A host broadcasts an ARP request, the owner of the IP replies with its MAC address, and the sender caches the mapping.',
     quiz: {
@@ -120,10 +120,10 @@ const protocols = {
     mode: 'client-server',
     nodes: ['Client', 'DHCP Server'],
     steps: [
-      ['Discover', 'Client broadcasts to find a DHCP server.'],
-      ['Offer', 'Server offers an available IP configuration.'],
-      ['Request', 'Client requests the offered address.'],
-      ['Acknowledge', 'Server confirms the lease and network settings.'],
+      ['Discover', 'Client broadcasts to find a DHCP server.', 'forward'],
+      ['Offer', 'Server offers an available IP configuration.', 'backward'],
+      ['Request', 'Client requests the offered address.', 'forward'],
+      ['Acknowledge', 'Server confirms the lease and network settings.', 'backward'],
     ],
     exam: 'DHCP automatically assigns IP configuration to clients. The process is remembered as DORA: Discover, Offer, Request, Acknowledge.',
     quiz: {
@@ -262,7 +262,11 @@ function App() {
 function ProtocolSvg({ protocol, activeStep, packetLabel }) {
   const isRouting = protocol.mode === 'routing'
   const isDns = protocol.mode === 'dns'
-  const packetClass = activeStep % 2 === 0 ? 'packet forward' : 'packet backward'
+  // Each step names where its packet goes: 'forward' (left to right),
+  // 'backward' (right to left), or 'client' / 'server' for work done on one
+  // device, where the packet waits at that end instead of crossing the link.
+  const direction = protocol.steps[activeStep]?.[2] || 'forward'
+  const packetClass = `packet ${direction}`
 
   if (isRouting) {
     return (
@@ -298,7 +302,7 @@ function ProtocolSvg({ protocol, activeStep, packetLabel }) {
       <Device x={isDns ? 640 : 640} y="145" label={isDns ? protocol.nodes[2] : protocol.nodes[1]} server />
       <line x1="230" y1="210" x2={isDns ? 365 : 640} y2="210" className="link" />
       {isDns && <line x1="505" y1="210" x2="640" y2="210" className="link" />}
-      <circle className={packetClass} cx="250" cy="210" r="12" />
+      <circle key={activeStep} className={packetClass} cx="250" cy="210" r="12" />
       <text x="450" y="118" className="packet-label">{packetLabel}</text>
       <text x="450" y="340" className="caption">Animated packet follows the selected protocol step.</text>
     </svg>
