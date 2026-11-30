@@ -503,3 +503,29 @@ h1 {
     font-size: 17px;
   }
 }
+
+/* Respect the OS "reduce motion" setting: no looping movement. Each packet
+   is drawn where its step ends, so the direction is still readable. */
+@media (prefers-reduced-motion: reduce) {
+  .packet.forward,
+  .packet.backward,
+  .packet.client,
+  .packet.server,
+  .routing-pulse {
+    animation: none;
+  }
+
+  .packet.forward,
+  .packet.server {
+    transform: translateX(390px);
+  }
+
+  .packet.backward,
+  .packet.client {
+    transform: translateX(0);
+  }
+
+  .routing-pulse {
+    offset-distance: 100%;
+  }
+}
