@@ -72,7 +72,7 @@ function App() {
           <h2>Choose topic</h2>
           <div className="topic-grid">
             {Object.entries(protocols).map(([id, item]) => (
-              <button className={topic === id ? 'active' : ''} key={id} onClick={() => switchTopic(id)}>
+              <button className={topic === id ? 'active' : ''} key={id} aria-pressed={topic === id} onClick={() => switchTopic(id)}>
                 {item.label}
               </button>
             ))}
@@ -83,7 +83,7 @@ function App() {
           <div className="panel-head">
             <div>
               <span className="kicker">{protocol.label}</span>
-              <h2>{protocol.steps[activeStep][0]}</h2>
+              <h2 aria-live="polite">{protocol.steps[activeStep][0]}</h2>
             </div>
             <div className="diagram-actions">
               <button onClick={nextStep}><Play size={16} /> Next step</button>
@@ -97,7 +97,7 @@ function App() {
           <h2>Simple steps</h2>
           <div className="step-list">
             {protocol.steps.map(([label, text], index) => (
-              <button className={activeStep === index ? 'active' : ''} key={label} onClick={() => setActiveStep(index)}>
+              <button className={activeStep === index ? 'active' : ''} key={label} aria-pressed={activeStep === index} onClick={() => setActiveStep(index)}>
                 <span>{index + 1}</span>
                 <div>
                   <strong>{label}</strong>
@@ -121,18 +121,23 @@ function App() {
               <button
                 className={`${quizChoice === index ? 'selected' : ''} ${quizChoice !== null && index === protocol.quiz.answer ? 'correct' : ''}`}
                 key={option}
+                aria-pressed={quizChoice === index}
                 onClick={() => setQuizChoice(index)}
               >
                 {option}
               </button>
             ))}
           </div>
-          {quizChoice !== null && (
-            <div className={`feedback ${correct ? 'good' : 'bad'}`}>
-              {correct ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
-              {correct ? 'Correct. Nice packet brain.' : 'Not quite. Review the animated steps, then try again.'}
-            </div>
-          )}
+          {/* The live region must exist before its text changes, or screen
+              readers will not announce the result. */}
+          <div role="status">
+            {quizChoice !== null && (
+              <div className={`feedback ${correct ? 'good' : 'bad'}`}>
+                {correct ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
+                {correct ? 'Correct. Nice packet brain.' : 'Not quite. Review the animated steps, then try again.'}
+              </div>
+            )}
+          </div>
         </section>
       </section>
     </main>
