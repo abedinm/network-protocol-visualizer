@@ -26,6 +26,14 @@ npm install
 npm run dev
 ```
 
+## Test
+
+```bash
+npm test
+```
+
+Checks the lesson data in `src/protocols.js`: every protocol has valid steps, packet directions and a quiz whose answer exists.
+
 ## Build
 
 ```bash
@@ -38,3 +46,4 @@ npm run build
 - Vite
 - SVG/CSS animations
 - Lucide React
+- Vitest (unit tests)
